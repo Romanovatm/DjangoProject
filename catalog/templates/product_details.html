@@ -12,8 +12,23 @@
     <p>Цена: {{ product.price }} руб.</p>
     <p>Добавлено на сайт: {{ product.created_at|date:"d M Y H:i:s" }}</p>
     <p>Последнее обновление: {{ product.updated_at|date:"d M Y H:i:s" }}</p>
-    <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">Редактировать</a>
-    <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить</a>
+
+    {% if user == product.owner %}
+        <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">Редактировать</a>
+    {% endif %}
+
+
+    {% if 'catalog.can_unpublish_product' in perms and product.is_published %}
+        <form action="{% url 'catalog:product_unpublish' product.pk %}" method="post" style="display: inline;">
+            {% csrf_token%}
+            <button type="submit" class="btn btn-secondary">Отменить публикацию</button>
+        </form>
+    {% endif %}
+
+    {% if 'catalog.delete_product' in perms or user == product.owner %}
+        <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить продукт</a>
+    {% endif %}
+
     <a href="{% url 'catalog:home' %}" class="btn btn-primary">Вернуться</a>
 </div>
 {% endblock %}
