@@ -1,12 +1,17 @@
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import cache_page
 from django.views.generic import ListView, DetailView, TemplateView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from catalog.services import get_products_from_cache
+
 
 from catalog.forms import ProductForm
 from catalog.models import Product
+from catalog.services import get_products_by_category
 
 
 class ProductListView(ListView):
@@ -15,7 +20,7 @@ class ProductListView(ListView):
     context_object_name = 'products'
 
     def get_queryset(self):
-        return Product.objects.filter(is_published=True)
+        return get_products_from_cache()
 
     
 class ContactView(TemplateView):
@@ -27,6 +32,7 @@ class ContactView(TemplateView):
         return HttpResponse(f'Спасибо, {name}! Сообщение получено!')
 
 
+@method_decorator(cache_page(60*15), name='dispatch')
 class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
     template_name = 'product_details.html'
@@ -87,3 +93,13 @@ class ProductUnpublishView(LoginRequiredMixin, View):
         product.is_published = False
         product.save()
         return redirect('catalog:product_details', product_id=product.pk)
+
+
+class ProductsByCategoryView(ListView):
+    model = Product
+    template_name = 'products_by_category.html'
+    context_object_name = 'products'
+
+    def get_queryset(self):
+        category_id = self.kwargs.get('category_id')
+        return get_products_by_category(category_id)
