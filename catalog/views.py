@@ -10,7 +10,7 @@ from catalog.services import get_products_from_cache
 
 
 from catalog.forms import ProductForm
-from catalog.models import Product
+from catalog.models import Product, Category
 from catalog.services import get_products_by_category
 
 
@@ -103,3 +103,9 @@ class ProductsByCategoryView(ListView):
     def get_queryset(self):
         category_id = self.kwargs.get('category_id')
         return get_products_by_category(category_id)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        category_id = self.kwargs.get('category_id')
+        context['category'] = get_object_or_404(Category, pk=category_id)
+        return context
