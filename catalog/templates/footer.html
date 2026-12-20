@@ -7,8 +7,8 @@
         <div class="col-6 col-md">
             <h5>Категории</h5>
             <ul class="list-unstyled text-small">
-                <li><a class="text-muted" href="#">Фрукты</a></li>
-                <li><a class="text-muted" href="#">Выпечка</a></li>
+                <li><a class="text-muted" href="{% url 'catalog:products_by_category' 1 %}">Фрукты</a></li>
+                <li><a class="text-muted" href="{% url 'catalog:products_by_category' 2 %}">Выпечка</a></li>
             </ul>
         </div>
         <div class="col-6 col-md">
